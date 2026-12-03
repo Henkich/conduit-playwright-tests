@@ -3,6 +3,7 @@ import { generateArticleName, generateArticleBody, generateArticleTags } from '.
 import { createArticle, createUser, createArticleData } from '../../helpers/api';
 import * as allure from 'allure-js-commons';
 import { EPIC, FEATURE } from '../../helpers/allure';
+import { validateSchema } from '../../helpers/schema';
 
 test.describe('POST /api/articles', () => {
   test.beforeEach(async () => {
@@ -181,7 +182,7 @@ test.describe('GET /api/articles/:slug', () => {
 
     expect(response.status()).toBe(200);
     const json = await response.json();
-
+    expect(validateSchema('Article', json.article)).toEqual([]);
     expect(json).toMatchObject({
       article: {
         ...article,
