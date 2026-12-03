@@ -27,4 +27,4 @@
 - Code written entirely by the user, Claude only committed / pushed → no attribution.
 - Code written entirely by Claude → attribution as usual.
 - Mixed → attribution, plus list what exactly Claude wrote in the commit body /
-  PR description (e.g. "Claude: DELETE tests for other user / no token / 404, README").
+  PR description (e.g. "Claude: DELETE tests for other user / no token / 404, README") / plus list what User wrote, user's idea\plan
