@@ -6,6 +6,19 @@ UI and API tests for [Conduit](https://github.com/Henkich/conduit-app), a RealWo
 Medium clone (React + Express + PostgreSQL), written with Playwright and TypeScript.
 The application under test lives in a separate repository and runs locally in Docker.
 
+> **About this repository.** This is a learning sandbox, not a reference project.
+> It is where I practise test automation and try out tools and approaches:
+>
+> - UI and API tests: Page Objects, fixtures, test data factories, JSON Schema contract checks
+> - network mocking, flaky test investigation with traces
+> - accessibility (axe), visual regression and load tests (k6)
+> - reporting (Allure) and CI on GitHub Actions
+> - SQL queries against the application's PostgreSQL database, used as a test oracle
+> - an AI-assisted workflow with Claude Code: project rules, hooks and subagents in `.claude/`
+>
+> Some solutions are deliberate experiments and may differ from what a production
+> test suite would use.
+
 ## Tech stack
 
 - [Playwright Test](https://playwright.dev/) + TypeScript
