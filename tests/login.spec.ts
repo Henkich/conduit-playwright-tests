@@ -3,6 +3,7 @@ import { generateEmail } from '../helpers/data';
 import { GUEST } from '../helpers/auth';
 import * as allure from 'allure-js-commons';
 import { EPIC, FEATURE } from '../helpers/allure';
+import { createUser } from '../helpers/api';
 
 test.describe('Login', () => {
   test.use({ storageState: GUEST });
@@ -16,6 +17,18 @@ test.describe('Login', () => {
     await allure.feature(FEATURE.login);
     await allure.severity(allure.Severity.CRITICAL);
     await loginPage.login(user.email, user.password);
+    await expect(page).toHaveURL(/\/#\/$/);
+    await expect(navbar.newArticleLink).toBeVisible();
+    await expect(navbar.userMenu).toHaveText(user.username);
+  });
+
+  test('user can log in with 4 chars password', async ({ page, navbar, loginPage, request }) => {
+    await allure.feature(FEATURE.login);
+    await allure.severity(allure.Severity.NORMAL);
+    const user = await createUser(request, { password: 'asdf' });
+
+    await loginPage.login(user.email, user.password);
+    test.fail(true, 'BUG: sign-up accepts a 4-character password, login form requires 5+');
     await expect(page).toHaveURL(/\/#\/$/);
     await expect(navbar.newArticleLink).toBeVisible();
     await expect(navbar.userMenu).toHaveText(user.username);
