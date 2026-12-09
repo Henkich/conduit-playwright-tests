@@ -6,6 +6,7 @@ import {
   generateArticleName,
   generateArticleTags,
   generateUsername,
+  uniqueId,
 } from './data';
 
 export type User = {
@@ -20,6 +21,10 @@ export type Article = {
   description: string;
   slug: string;
   tagList: string[];
+};
+export type Comment = {
+  id: number;
+  body: string;
 };
 
 export function createArticleData(overrides: Partial<Omit<Article, 'slug'>> = {}) {
@@ -67,4 +72,19 @@ export async function createUser(
   await expect(response, 'user should be created via API').toBeOK();
   const json = await response.json();
   return { ...user, token: json.user.token };
+}
+
+export async function createComment(
+  request: APIRequestContext,
+  token: string,
+  slug: string,
+): Promise<Comment> {
+  const body = uniqueId();
+  const response = await request.post(`/api/articles/${slug}/comments`, {
+    headers: { Authorization: `Token ${token}` },
+    data: { comment: { body } },
+  });
+  await expect(response, 'comment should be posted via API').toBeOK();
+  const json = await response.json();
+  return { id: json.comment.id, body };
 }

@@ -20,6 +20,7 @@ export const FEATURE = {
   articleList: 'Article list',
   tags: 'Tags',
   feed: 'Feed',
+  comments: 'Comments',
   // Profiles
   profile: 'Profile',
   follow: 'Follow',
