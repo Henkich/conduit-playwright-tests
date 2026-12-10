@@ -159,10 +159,11 @@ test.describe('/api/articles/:slug/comments', () => {
 
     expect(response.status()).toBe(201);
     const json = await response.json();
+
     expect(validateSchema('Comment', json.comment)).toEqual([]);
   });
 
-  test('comment owner delete the comment', async ({ request, user }) => {
+  test('comment owner deletes the comment', async ({ request, user }) => {
     await allure.severity(allure.Severity.CRITICAL);
     const article = await createArticle(request, user.token);
     const commenter = await createUser(request);
@@ -183,7 +184,7 @@ test.describe('/api/articles/:slug/comments', () => {
   });
 
   test('returns 204 after deleting the comment', async ({ request, user }) => {
-    await allure.severity(allure.Severity.CRITICAL);
+    await allure.severity(allure.Severity.MINOR);
     const article = await createArticle(request, user.token);
     const commenter = await createUser(request);
     const comment = await createComment(request, commenter.token, article.slug);
@@ -196,5 +197,70 @@ test.describe('/api/articles/:slug/comments', () => {
     );
     test.fail(true, 'BUG: returns 200 instead of 204');
     expect(deleteResponse.status()).toBe(204);
+  });
+
+  test('article owner cannot delete another user comment', async ({ request, user }) => {
+    await allure.severity(allure.Severity.NORMAL);
+    const article = await createArticle(request, user.token);
+    const commenter = await createUser(request);
+    const comment = await createComment(request, commenter.token, article.slug);
+
+    const deleteResponse = await request.delete(
+      `/api/articles/${article.slug}/comments/${comment.id}`,
+      {
+        headers: { Authorization: `Token ${user.token}` },
+      },
+    );
+    expect(deleteResponse.status()).toBe(403);
+
+    const getResponse = await request.get(`/api/articles/${article.slug}/comments`);
+    expect(getResponse.status()).toBe(200);
+    const getJson = await getResponse.json();
+    expect(getJson.comments).toHaveLength(1);
+  });
+
+  test('guest cannot delete a comment', async ({ request, user }) => {
+    await allure.severity(allure.Severity.NORMAL);
+    const article = await createArticle(request, user.token);
+    const commenter = await createUser(request);
+    const comment = await createComment(request, commenter.token, article.slug);
+
+    const deleteResponse = await request.delete(
+      `/api/articles/${article.slug}/comments/${comment.id}`,
+    );
+    expect(deleteResponse.status()).toBe(401);
+
+    const getResponse = await request.get(`/api/articles/${article.slug}/comments`);
+    expect(getResponse.status()).toBe(200);
+    const getJson = await getResponse.json();
+    expect(getJson.comments).toHaveLength(1);
+  });
+
+  test('returns 404 for an unknown comment', async ({ request, user }) => {
+    await allure.severity(allure.Severity.NORMAL);
+    const article = await createArticle(request, user.token);
+    const commenter = await createUser(request);
+    await createComment(request, commenter.token, article.slug);
+    const deletedComment = await createComment(request, commenter.token, article.slug);
+    const deletedResponse = await request.delete(
+      `/api/articles/${article.slug}/comments/${deletedComment.id}`,
+      {
+        headers: { Authorization: `Token ${commenter.token}` },
+      },
+    );
+    await expect(deletedResponse).toBeOK();
+
+    const deleteResponse = await request.delete(
+      `/api/articles/${article.slug}/comments/${deletedComment.id}`,
+      {
+        headers: { Authorization: `Token ${commenter.token}` },
+      },
+    );
+    expect(deleteResponse.status()).toBe(404);
+
+    const getResponse = await request.get(`/api/articles/${article.slug}/comments`);
+    expect(getResponse.status()).toBe(200);
+    const getJson = await getResponse.json();
+    expect(getJson.comments).toHaveLength(1);
   });
 });
