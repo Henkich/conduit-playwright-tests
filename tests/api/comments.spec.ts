@@ -263,4 +263,29 @@ test.describe('/api/articles/:slug/comments', () => {
     const getJson = await getResponse.json();
     expect(getJson.comments).toHaveLength(1);
   });
+
+  test('returns 404 for a comment from another article', async ({ request, user }) => {
+    await allure.severity(allure.Severity.NORMAL);
+    const articleWithComment = await createArticle(request, user.token);
+    const emptyArticle = await createArticle(request, user.token);
+    const commenter = await createUser(request);
+    const comment = await createComment(request, commenter.token, articleWithComment.slug);
+
+    const deleteResponse = await request.delete(
+      `/api/articles/${emptyArticle.slug}/comments/${comment.id}`,
+      {
+        headers: { Authorization: `Token ${commenter.token}` },
+      },
+    );
+    test.fail(
+      true,
+      'BUG: deletes the comment via another article URL and returns 200 instead of 404',
+    );
+    expect(deleteResponse.status()).toBe(404);
+
+    const getResponse = await request.get(`/api/articles/${articleWithComment.slug}/comments`);
+    expect(getResponse.status()).toBe(200);
+    const getJson = await getResponse.json();
+    expect(getJson.comments).toHaveLength(1);
+  });
 });
