@@ -274,4 +274,60 @@ test.describe('PUT /api/user', () => {
       },
     });
   });
+
+  test('update the password, user can login via it', async ({ request, user }) => {
+    await allure.severity(allure.Severity.NORMAL);
+    const newPassword = generateUsername();
+    const oldPassword = user.password;
+
+    await test.step('updating the password', async () => {
+      const response = await request.put('/api/user', {
+        headers: { Authorization: `Token ${user.token}` },
+        data: {
+          user: { password: newPassword },
+        },
+      });
+
+      expect(response.status()).toBe(200);
+      const json = await response.json();
+
+      expect(json).toMatchObject({
+        user: {
+          username: user.username,
+          bio: null,
+          image: null,
+        },
+      });
+    });
+
+    await test.step('login via new password', async () => {
+      const response2 = await request.post('/api/users/login', {
+        data: {
+          user: { email: user.email, password: newPassword },
+        },
+      });
+      expect(response2.status()).toBe(200);
+      const json2 = await response2.json();
+
+      expect(json2).toMatchObject({
+        user: {
+          username: user.username,
+          bio: null,
+          image: null,
+        },
+      });
+    });
+
+    await test.step('login via old password is unavailable', async () => {
+      const response2 = await request.post('/api/users/login', {
+        data: {
+          user: { email: user.email, password: oldPassword },
+        },
+      });
+      expect(response2.status()).toBeLessThan(500);
+      expect(response2.status()).toBeGreaterThan(399);
+      const json2 = await response2.json();
+      expect(json2.errors).toBeDefined();
+    });
+  });
 });
